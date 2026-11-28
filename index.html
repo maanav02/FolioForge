@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An AI-assisted portfolio builder for students and early-career professionals.">
+  <meta name="theme-color" content="#222c38">
+  <title>FolioForge — AI Student Portfolio Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-view="edit">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="FolioForge home"><span class="brand-mark" aria-hidden="true">F</span><span class="brand-name">FolioForge</span></a>
+    <div class="topbar-right">
+      <span class="api-status" id="apiStatus"><span class="status-dot"></span><span id="apiStatusText">Checking AI connection…</span></span>
+      <button class="button button-quiet" id="loadSampleBtn" type="button">Load example</button>
+      <details class="menu" id="draftMenu">
+        <summary class="button button-quiet">Draft</summary>
+        <div class="menu-list">
+          <button type="button" id="importBtn">Import data file</button>
+          <button type="button" id="downloadJsonBtn">Back up data file</button>
+          <button type="button" id="clearBtn" class="danger">Clear draft</button>
+        </div>
+      </details>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <section class="forge-hero" id="top">
+    <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="shell">
+      <h1 aria-label="Forge your rough notes into a portfolio"><span>Forge</span> <span>your</span> <span>rough</span> <span>notes</span> <span>into</span> <span>a</span> <span>portfolio</span></h1>
+      <p>Fill in what you've really done. Gemini can polish the wording, and you download the finished page.</p>
+    </div>
+  </section>
+
+  <main class="shell">
+    <section class="temper" aria-label="Portfolio progress">
+      <div class="temper-status"><strong id="forgeScore">0% complete</strong><span id="forgeHint">Add your full name next.</span></div>
+      <div class="temper-bar" role="tablist" aria-label="Editor sections">
+        <button type="button" role="tab" class="temper-step" id="tab-profile" data-step="profile" aria-controls="panel-profile"><span class="temper-track"><i></i></span><b>Profile</b><small id="meta-profile"></small></button>
+        <button type="button" role="tab" class="temper-step" id="tab-skills" data-step="skills" aria-controls="panel-skills"><span class="temper-track"><i></i></span><b>Skills</b><small id="meta-skills"></small></button>
+        <button type="button" role="tab" class="temper-step" id="tab-projects" data-step="projects" aria-controls="panel-projects"><span class="temper-track"><i></i></span><b>Projects</b><small id="meta-projects"></small></button>
+        <button type="button" role="tab" class="temper-step" id="tab-experience" data-step="experience" aria-controls="panel-experience"><span class="temper-track"><i></i></span><b>Experience</b><small id="meta-experience"></small></button>
+        <button type="button" role="tab" class="temper-step" id="tab-style" data-step="style" aria-controls="panel-style"><span class="temper-track"><i></i></span><b>Style</b><small id="meta-style"></small></button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="editor-column" aria-label="Portfolio editor">
+        <div class="editor-meta">
+          <button type="button" class="review-tab" id="reviewTab" hidden>Review AI suggestions</button>
+          <span class="autosave-label" id="saveLabel"><span class="save-dot"></span> <span id="saveText">Draft saves on this device</span></span>
+        </div>
+        <form id="portfolioForm" autocomplete="on" novalidate>
+          <section class="panel" id="panel-profile" data-panel="profile" role="tabpanel" aria-labelledby="tab-profile">
+            <header class="panel-head"><div><h2>Personal profile</h2><p>Start with the details visitors should know about you.</p></div></header>
+            <div class="photo-row">
+              <div class="photo-thumb" id="photoThumb" aria-hidden="true">YN</div>
+              <div>
+                <label class="button button-outline file-button">Choose photo<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp"></label>
+                <button type="button" class="text-button" id="removePhotoBtn" hidden>Remove photo</button>
+                <p class="field-hint">Optional. It's cropped to a square and stays in your browser.</p>
+              </div>
+            </div>
+            <div class="field-grid two-col">
+              <label class="field"><span>Full name <em>*</em></span><input id="fullName" maxlength="80" placeholder="e.g. Aanya Sharma"></label>
+              <label class="field"><span>Professional headline</span><input id="headline" maxlength="100" placeholder="e.g. CSE student and aspiring developer"></label>
+              <label class="field"><span>Course / role</span><input id="course" maxlength="100" placeholder="e.g. B.Tech Computer Science"></label>
+              <label class="field"><span>College / institution</span><input id="institution" maxlength="120" placeholder="e.g. ITM Skills University"></label>
+              <label class="field"><span>Location <small>(optional)</small></span><input id="location" maxlength="80" placeholder="e.g. Mumbai, India"></label>
+              <label class="field"><span>Email <small>(optional)</small></span><input id="email" type="email" maxlength="120" placeholder="you@example.com"></label>
+            </div>
+            <label class="field field-spaced"><span>About you (rough notes are fine)</span><textarea id="aboutNotes" rows="4" maxlength="1200" placeholder="What you study, what interests you, what you're learning and what opportunities you want."></textarea></label>
+            <h3 class="sub-head">Links <small>(all optional)</small></h3>
+            <div class="field-grid two-col">
+              <label class="field"><span>GitHub</span><input id="github" type="url" maxlength="220" placeholder="https://github.com/username"></label>
+              <label class="field"><span>LinkedIn</span><input id="linkedin" type="url" maxlength="220" placeholder="https://linkedin.com/in/username"></label>
+              <label class="field"><span>LeetCode</span><input id="leetcode" type="url" maxlength="220" placeholder="https://leetcode.com/u/username"></label>
+              <label class="field"><span>Kaggle</span><input id="kaggle" type="url" maxlength="220" placeholder="https://kaggle.com/username"></label>
+              <label class="field"><span>Behance</span><input id="behance" type="url" maxlength="220" placeholder="https://behance.net/username"></label>
+              <label class="field"><span>Résumé link</span><input id="resume" type="url" maxlength="220" placeholder="A shareable link to your résumé"></label>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-skills" data-panel="skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+            <header class="panel-head"><div><h2>Skills and education</h2><p>Separate skills with commas. List only what you can talk about.</p></div></header>
+            <div class="field-grid">
+              <label class="field"><span>Programming languages</span><input id="skillsLanguages" maxlength="300" placeholder="e.g. Python, C, JavaScript"></label>
+              <label class="field"><span>Tools and technologies</span><input id="skills" maxlength="500" placeholder="e.g. HTML, CSS, Git, Figma"></label>
+              <label class="field"><span>Soft skills</span><input id="skillsSoft" maxlength="300" placeholder="e.g. Communication, Teamwork"></label>
+            </div>
+            <div class="field-grid two-col field-spaced">
+              <label class="field"><span>Education / qualification</span><input id="education" maxlength="140" placeholder="e.g. First-year B.Tech CSE"></label>
+              <label class="field"><span>Graduation year <small>(optional)</small></span><input id="graduationYear" maxlength="10" placeholder="e.g. 2030"></label>
+            </div>
+            <label class="field field-spaced"><span>Coursework or learning areas <small>(optional)</small></span><input id="coursework" maxlength="300" placeholder="e.g. Programming fundamentals, web development"></label>
+          </section>
+
+          <section class="panel" id="panel-projects" data-panel="projects" role="tabpanel" aria-labelledby="tab-projects" hidden>
+            <header class="panel-head"><div><h2>Projects</h2><p>Show what you built, practised or explored. Up to four.</p></div><button class="button button-outline" type="button" data-action="add" data-list="projects">Add project</button></header>
+            <div class="items" id="list-projects"></div>
+            <p class="field-hint">Leave out passwords, student ID numbers and confidential information, including in screenshots.</p>
+          </section>
+
+          <section class="panel" id="panel-experience" data-panel="experience" role="tabpanel" aria-labelledby="tab-experience" hidden>
+            <header class="panel-head"><div><h2>Experience</h2><p>Internships, volunteering, clubs or part-time work.</p></div><button class="button button-outline" type="button" data-action="add" data-list="experience">Add experience</button></header>
+            <div class="items" id="list-experience"></div>
+            <header class="panel-head second"><div><h2>Certificates and awards</h2><p>Courses you completed and recognition you received.</p></div><button class="button button-outline" type="button" data-action="add" data-list="certificates">Add certificate</button></header>
+            <div class="items" id="list-certificates"></div>
+          </section>
+
+          <section class="panel" id="panel-style" data-panel="style" role="tabpanel" aria-labelledby="tab-style" hidden>
+            <header class="panel-head"><div><h2>Choose your look</h2><p>The preview and the downloaded page use the same design.</p></div></header>
+            <div class="theme-options" role="radiogroup" aria-label="Portfolio theme">
+              <label class="theme-option"><input type="radio" name="theme" value="midnight"><span class="theme-swatch swatch-midnight"></span><b>Midnight</b><small>Dark and modern</small></label>
+              <label class="theme-option"><input type="radio" name="theme" value="paper"><span class="theme-swatch swatch-paper"></span><b>Paper</b><small>Light and minimal</small></label>
+              <label class="theme-option"><input type="radio" name="theme" value="temper"><span class="theme-swatch swatch-temper"></span><b>Temper</b><small>Colourful header</small></label>
+            </div>
+          </section>
+
+          <section class="panel review-panel" id="panel-review" data-panel="review" aria-label="Review AI suggestions" hidden>
+            <header class="panel-head"><div><h2>Review AI suggestions</h2><p>Compare each one with your wording. Correct anything that doesn't match your real work.</p></div></header>
+            <div id="reviewList"></div>
+            <button class="button button-outline field-spaced" id="discardAiBtn" type="button">Discard all and use my own wording</button>
+          </section>
+
+          <div class="editor-actions">
+            <div class="step-buttons">
+              <button class="button button-quiet" id="prevStepBtn" type="button">Back</button>
+              <button class="button button-outline" id="nextStepBtn" type="button">Next</button>
+            </div>
+            <div class="ai-controls">
+              <label class="tone">Tone <select id="tone"><option value="simple">Simple</option><option value="confident">Confident</option><option value="formal">Formal</option></select></label>
+              <button class="button button-ai" id="generateBtn" type="button" data-ai><span aria-hidden="true">✦</span> <span id="generateText">Write with Gemini</span></button>
+            </div>
+          </div>
+          <p class="ai-disclaimer">AI writing is optional. Your text details are sent to Gemini only when you ask for it; photos and screenshots are never sent.</p>
+        </form>
+      </section>
+
+      <section class="preview-column" aria-label="Live portfolio preview">
+        <div class="preview-sticky">
+          <div class="preview-toolbar">
+            <h2>Live preview</h2>
+            <div class="device-switch" role="group" aria-label="Preview size">
+              <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+            </div>
+            <button type="button" id="copyAboutBtn" class="copy-button" disabled>Copy bio</button>
+          </div>
+          <div class="preview-frame" id="previewFrame">
+            <div class="forging" id="forging" role="status" hidden><span class="billet" aria-hidden="true"></span><b>Gemini is writing</b><small id="forgingTime">0s</small></div>
+            <div id="portfolioPreview" class="portfolio-preview"></div>
+          </div>
+          <div class="export-actions">
+            <button class="button button-primary" id="downloadBtn" type="button">Download portfolio</button>
+            <button class="button button-outline" id="printBtn" type="button">Print / Save PDF</button>
+          </div>
+          <p class="privacy-note">Your draft is saved only in this browser. Back up a data file to move it to another device.</p>
+        </div>
+      </section>
+    </div>
+    <footer class="app-footer"><span>FolioForge, AI student portfolio builder</span><span>Built with HTML, CSS, JavaScript, Node.js and Gemini</span></footer>
+  </main>
+
+  <dialog id="checklist" aria-labelledby="checklistTitle">
+    <h2 id="checklistTitle">Before you download</h2>
+    <ul id="checklistItems"></ul>
+    <div class="dialog-actions">
+      <button class="button button-outline" type="button" id="closeChecklistBtn">Keep editing</button>
+      <button class="button button-primary" type="button" id="confirmDownloadBtn">Download HTML</button>
+    </div>
+  </dialog>
+
+  <nav class="view-switch" aria-label="Switch view">
+    <button type="button" data-view="edit" aria-pressed="true">Edit</button>
+    <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+  </nav>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
