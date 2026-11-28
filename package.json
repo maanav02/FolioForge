@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "An AI-assisted portfolio builder for students, with a secure server-side Gemini integration.",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22 <25" },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
